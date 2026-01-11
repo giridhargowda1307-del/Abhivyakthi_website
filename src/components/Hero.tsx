@@ -1,60 +1,120 @@
-import { ArrowRight } from "lucide-react";
-import { Button } from "./ui/button";
+import React, { useEffect, useRef, useState } from "react";
+import ak from '../images/ak.jpg';
+import ak1 from '../images/ak1.jpg';
+import hassanamba from '../images/hassanamba.jpg';
+import hassanamba1 from '../images/hassanamba1.jpg';
+import inc from '../images/inc.jpg';
+import inc1 from '../images/inc1.jpg';
+import sargam2 from '../images/sargam2.jpg';
+import snehada2 from '../images/snehada2.jpg';
+import soul from '../images/soul.jpg';
+import soul1 from '../images/soul1.jpg';
+import swar from '../images/swar.jpg';
+import swar1 from '../images/swar1.jpg';
+import vtu from '../images/vtu.jpg';
+import vtu1 from '../images/vtu1.jpg';
+
+const IMAGES = [ak, ak1, hassanamba, hassanamba1, inc, inc1, sargam2, snehada2, soul, soul1, swar, swar1, vtu, vtu1];
 
 export function Hero() {
-  const scrollToSection = (id: string) => {
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
-    }
-  };
+    const [index, setIndex] = useState(0);
+    const paused = useRef(false);
+    const manualTimeout = useRef<number | null>(null);
 
-  return (
-    <section className="relative min-h-screen flex items-center justify-center overflow-hidden bg-black">
-      {/* Background Image */}
-      <div 
-        className="absolute inset-0 bg-cover bg-center opacity-40"
-        style={{
-          backgroundImage: `url('https://images.unsplash.com/photo-1705909773171-4ba952b9c0af?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxtaW5pbWFsJTIwbW9kZXJuJTIwb2ZmaWNlfGVufDF8fHx8MTc2ODAzMTk4NXww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral')`
-        }}
-      />
+    useEffect(() => {
+        const interval = setInterval(() => {
+            if (!paused.current) {
+                setIndex((i) => (i + 1) % IMAGES.length);
+            }
+        }, 3000);
 
-      {/* Content */}
-      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-white pt-20">
-        <div className="max-w-4xl">
-          <div className="text-sm tracking-widest mb-8 opacity-60">CREATIVE AGENCY</div>
-          <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl mb-8 leading-tight tracking-tight">
-            We Create
-            <br />
-            <span className="italic">Digital Magic</span>
-          </h1>
-          <p className="text-lg sm:text-xl md:text-2xl mb-12 opacity-80 max-w-2xl leading-relaxed">
-            Transforming bold ideas into stunning digital experiences that captivate and inspire.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-6">
-            <button 
-              onClick={() => scrollToSection("projects")}
-              className="px-10 py-4 bg-white text-black hover:bg-gray-100 transition-colors text-sm tracking-widest"
+        return () => {
+            clearInterval(interval);
+            if (manualTimeout.current) window.clearTimeout(manualTimeout.current);
+        };
+    }, []);
+
+    const pauseFor = (ms = 3000) => {
+        paused.current = true;
+        if (manualTimeout.current) window.clearTimeout(manualTimeout.current);
+        manualTimeout.current = window.setTimeout(() => {
+            paused.current = false;
+            manualTimeout.current = null;
+        }, ms);
+    };
+
+    const goTo = (i: number) => {
+        setIndex(i);
+        pauseFor();
+    };
+
+    const prev = () => {
+        setIndex((i) => (i - 1 + IMAGES.length) % IMAGES.length);
+        pauseFor();
+    };
+
+    const next = () => {
+        setIndex((i) => (i + 1) % IMAGES.length);
+        pauseFor();
+    };
+
+    const scrollToSection = (id: string) => {
+        const element = document.getElementById(id);
+        if (element) element.scrollIntoView({ behavior: "smooth" });
+    };
+
+    return (
+        <section
+            className="relative min-h-screen flex items-center justify-center overflow-hidden bg-black"
+            onMouseEnter={() => (paused.current = true)}
+            onMouseLeave={() => (paused.current = false)}
+        >
+            <div className="absolute inset-0">
+                {IMAGES.map((src, i) => (
+                    <div
+                        key={i}
+                        className={`absolute inset-0 bg-cover bg-center transition-opacity duration-1000 ${
+                            i === index ? "opacity-100" : "opacity-0"
+                        }`}
+                        style={{ backgroundImage: `url(${src})` }}
+                        aria-hidden
+                    />
+                ))}
+                <div className="absolute inset-0 bg-black/50" />
+            </div>
+
+            <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-20" aria-hidden />
+
+            {/* Left arrow (end of image - left side) */}
+            <button
+                onClick={prev}
+                aria-label="Previous"
+                className="absolute left-4 top-1/2 -translate-y-1/2 z-30 w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition"
+                style={{ color: '#DC143C' }}
             >
-              VIEW WORK
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                </svg>
             </button>
-            <button 
-              onClick={() => scrollToSection("contact")}
-              className="px-10 py-4 border border-white text-white hover:bg-white hover:text-black transition-colors text-sm tracking-widest"
-            >
-              GET IN TOUCH
-            </button>
-          </div>
-        </div>
-      </div>
 
-      {/* Scroll Indicator */}
-      <div className="absolute bottom-12 left-1/2 transform -translate-x-1/2 text-white opacity-60 animate-bounce">
-        <div className="flex flex-col items-center gap-2">
-          <div className="text-xs tracking-widest">SCROLL</div>
-          <div className="w-px h-12 bg-white"></div>
-        </div>
-      </div>
-    </section>
-  );
+            {/* Right arrow (end of image - right side) */}
+            <button
+                onClick={next}
+                aria-label="Next"
+                className="absolute right-4 top-1/2 -translate-y-1/2 z-30 w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition"
+                style={{ color: '#DC143C' }}
+            >
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                </svg>
+            </button>
+        </section>
+    );
 }
+
+declare module '*.jpg';
+declare module '*.jpeg';
+declare module '*.png';
+declare module '*.webp';
+declare module '*.svg';
+export default Hero;
